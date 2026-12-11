@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-12-11
+
 ### Fixed
 
 - `scala-ci.yaml`'s `Download sbt launcher` step no longer fails with `unzip: command not found` (exit 127) on GitHub-hosted Windows runners when the launcher cache misses. Since the 2026-12-07 runner images (`windows-2022`, `windows-2025`, `windows-2025-vs2026`), Git Bash on Windows no longer ships `unzip` ([actions/runner-images#15504](https://github.com/actions/runner-images/issues/15504)), so a Windows `build-matrix` entry went red as soon as its launcher cache expired and a rerun could not help. On Windows the step now unpacks the launcher with PowerShell 7 `Expand-Archive` (`pwsh`, listed on every Windows runner image); Linux and macOS, hosted and self-hosted, still use `unzip`. The SHA-256 check before extraction, the timeouts, the cache key and the `~/.cache/sbt-launcher/sbt/bin/sbt` layout are unchanged. The `Checkout CI helpers` step, which only the coverage shard ran, now runs on every shard before the download so the step can call `scripts/extract-zip.sh`. No input, output or secret changes: callers on `v2` need no edit.
@@ -194,7 +196,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `csharp-ci.yaml` — .NET build / test / coverage / pack.
   - `terraform-ci.yaml` — Terraform fmt / validate / test.
 
-[Unreleased]: https://github.com/peacefulstudio/github-actions/compare/v2.9.0...HEAD
+[Unreleased]: https://github.com/peacefulstudio/github-actions/compare/v2.9.1...HEAD
+[2.9.1]: https://github.com/peacefulstudio/github-actions/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/peacefulstudio/github-actions/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/peacefulstudio/github-actions/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/peacefulstudio/github-actions/compare/v2.7.0...v2.8.0
