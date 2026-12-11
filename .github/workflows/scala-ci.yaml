@@ -270,8 +270,16 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Checkout CI helpers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: peacefulstudio/github-actions
+          ref: ${{ job.workflow_sha }}
+          path: .github-actions-helpers
+
       - name: Download sbt launcher
         if: steps.sbt-launcher-present.outputs.present != 'true'
+        working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
           temp_dir="$RUNNER_TEMP"
@@ -296,7 +304,7 @@ jobs:
           fi
           rm -rf "$launcher_dir"
           mkdir -p "$launcher_dir"
-          unzip -q "$archive" -d "$launcher_dir"
+          .github-actions-helpers/scripts/extract-zip.sh "$archive" "$launcher_dir"
           test -f "$launcher_dir/sbt/bin/sbt"
 
       - name: Save sbt launcher
@@ -332,14 +340,6 @@ jobs:
           set -euo pipefail
           mkdir -p coverage/merged
           cp "$COBERTURA_PATH" coverage/merged/Cobertura.xml
-
-      - name: Checkout CI helpers
-        if: ${{ matrix.coverage }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: peacefulstudio/github-actions
-          ref: ${{ job.workflow_sha }}
-          path: .github-actions-helpers
 
       - name: Extract coverage percentage
         if: ${{ matrix.coverage }}
