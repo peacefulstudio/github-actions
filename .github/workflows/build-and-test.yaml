@@ -80,6 +80,7 @@ jobs:
           bash test/normalize-ci-matrix_test.sh
           bash test/install-dotnet-coverage_test.sh
           bash test/write-badges_test.sh
+          bash test/extract-zip_test.sh
 
       - name: Run python tests
         run: python3 -m unittest discover -s test -p '*_test.py'
@@ -108,3 +109,23 @@ jobs:
 
       - name: Test net10.0 package guard
         run: bash test/guard-net10-package-majors_test.sh
+
+  test-extract-zip:
+    name: test zip extraction (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest, windows-11-arm]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test zip extraction
+        run: bash test/extract-zip_test.sh
